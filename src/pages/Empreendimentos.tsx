@@ -1,75 +1,100 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import EmpCard from "../components/EmpCard";
+import PageHero from "../components/PageHero";
+import Rule from "../components/Rule";
+import CtaBand from "../components/CtaBand";
+import WhatsAppButton, { waLink } from "../components/WhatsAppButton";
 import { useEmpreendimentos } from "../context/EmpreendimentosContext";
 
 type Filter = "todos" | "na-planta" | "em-construcao" | "pronto";
+
+const FILTROS: { id: Filter; label: string }[] = [
+  { id: "todos", label: "Todos" },
+  { id: "na-planta", label: "Na planta" },
+  { id: "em-construcao", label: "Em construção" },
+  { id: "pronto", label: "Prontos" },
+];
 
 export default function Empreendimentos() {
   const [filter, setFilter] = useState<Filter>("todos");
   const { empreendimentos } = useEmpreendimentos();
 
-  const lista = filter === "todos"
-    ? empreendimentos
-    : empreendimentos.filter(e => e.status === filter);
+  const lista = filter === "todos" ? empreendimentos : empreendimentos.filter((e) => e.status === filter);
+  const total = lista.length;
 
   return (
-    <div className="page-fade">
-      <header className="page-hero">
-        <div className="container">
-          <span className="eyebrow">Portfólio Completo</span>
-          <h1>Nossos Empreendimentos</h1>
-          <p style={{ color: "rgba(255,255,255,.7)", marginTop: ".75rem", maxWidth: "480px", marginInline: "auto" }}>
-            Do lançamento ao pronto para morar — encontre o imóvel certo para você.
-          </p>
-        </div>
-      </header>
+    <div className="hb-home">
+      <PageHero
+        id="pe-title"
+        eyebrow="Portfólio completo"
+        title="Empreendimentos"
+        lead="Do lançamento ao imóvel pronto para morar. Encontre o imóvel certo para você."
+        actions={<WhatsAppButton />}
+      />
 
-      <main className="section">
-        <div className="container">
-          <div className="filters" role="group" aria-label="Filtrar empreendimentos">
-            {(["todos", "na-planta", "em-construcao", "pronto"] as Filter[]).map(f => (
-              <button
-                key={f}
-                className={"filter-btn" + (filter === f ? " is-active" : "")}
-                onClick={() => setFilter(f)}
-              >
-                {{ todos: "Todos", "na-planta": "Na Planta", "em-construcao": "Em Construção", pronto: "Prontos" }[f]}
-              </button>
-            ))}
-          </div>
-
-          {lista.length === 0 ? (
-            <div className="empty-state" style={{ gridColumn: "1 / -1" }}>
-              <h3>Nenhum empreendimento encontrado</h3>
-              <p>Tente outro filtro ou <Link to="/contato" style={{ color: "var(--clr-gold)" }}>entre em contato</Link>.</p>
-            </div>
-          ) : (
-            <div className="grid-3">
-              {lista.map(emp => <EmpCard key={emp.id} emp={emp} />)}
-            </div>
-          )}
-        </div>
-      </main>
-
-      <section className="section section--dark" style={{ textAlign: "center" }}>
-        <div className="container container--sm">
-          <h2 style={{ color: "var(--clr-white)", marginBottom: "1rem" }}>
-            Não encontrou o que procura?
+      <section className="hb-wrap hb-section hb-sand" aria-labelledby="pe-lista-title">
+        <div className="hb-row">
+          <Rule n="02" />
+          <h2 className="sr-only" id="pe-lista-title">
+            Lista de empreendimentos
           </h2>
-          <p style={{ color: "#ccc", marginBottom: "var(--space-md)" }}>
-            Entre em contato e nossos especialistas vão te ajudar a encontrar o empreendimento ideal.
-          </p>
-          <a
-            href="https://wa.me/5515999999999?text=Ol%C3%A1%21+Busco+um+im%C3%B3vel+Torrense+e+gostaria+de+mais+informa%C3%A7%C3%B5es."
-            className="btn btn--gold"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Falar com Especialista
-          </a>
+          <div className="pe-toolbar">
+            <div className="pe-filters" role="group" aria-label="Filtrar empreendimentos por status">
+              {FILTROS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={"pe-filter" + (filter === f.id ? " is-active" : "")}
+                  aria-pressed={filter === f.id}
+                  onClick={() => setFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <p className="pe-count" aria-live="polite">
+              {total === 1 ? "1 empreendimento" : `${total} empreendimentos`}
+            </p>
+          </div>
         </div>
+
+        {total === 0 ? (
+          <div className="hb-row">
+            <div className="pe-empty">
+              <h3 className="hb-h3">Nenhum empreendimento encontrado</h3>
+              <p>
+                Tente outro filtro ou{" "}
+                <Link to="/contato" className="hb-link">
+                  entre em contato
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+        ) : (
+          <ol className="hb-row pe-list">
+            {lista.map((emp) => (
+              <li key={emp.id} className="pe-item">
+                <EmpCard emp={emp} />
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
+
+      <CtaBand
+        n="03"
+        id="pe-cta-title"
+        eyebrow="Atendimento"
+        title="Não encontrou o que procura?"
+        text="Entre em contato e a nossa equipe ajuda você a encontrar o empreendimento certo."
+      >
+        <WhatsAppButton
+          href={waLink("Olá! Busco um imóvel Torrense e gostaria de mais informações.")}
+          label="Falar com a equipe"
+        />
+      </CtaBand>
     </div>
   );
 }

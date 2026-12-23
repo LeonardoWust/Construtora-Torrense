@@ -10,7 +10,9 @@ interface EmpreendimentosContextType {
 
 const EmpreendimentosContext = createContext<EmpreendimentosContextType | undefined>(undefined);
 
-const STORAGE_KEY = "construtora_empreendimentos";
+// v2: troca dos exemplos de SP pelos empreendimentos reais. Mudar o nome força os navegadores
+// que guardaram a lista antiga a carregar a nova.
+const STORAGE_KEY = "construtora_empreendimentos_v2";
 
 export const EmpreendimentosProvider = ({ children }: { children: ReactNode }) => {
   const [empreendimentos, setEmpreendimentos] = useState<Empreendimento[]>(() => {

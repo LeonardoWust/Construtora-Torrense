@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import Reveal from "./Reveal";
 
 /* ─────────────────────────────────────────────
    TYPES
@@ -17,144 +18,81 @@ interface Props {
    CSS  (scoped via .empg- prefix)
 ───────────────────────────────────────────── */
 const css = `
-  .empg {
-    --empg-gold:        #c9a84c;
-    --empg-dark:        #111111;
-    --empg-overlay-bg:  rgba(10, 10, 10, 0.72);
-    --empg-radius:      6px;
-    --empg-thumb-w:     100px;
-    --empg-thumb-gap:   .5rem;
-    --empg-border-w:    2px;
-    display: flex;
-    flex-direction: column;
-    gap: .75rem;
-  }
+  .empg { display: flex; flex-direction: column; gap: var(--gutter); }
 
-  /* ── Main image ── */
   .empg__main {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: var(--empg-radius);
     overflow: hidden;
-    background: #1a1a1a;
+    background: var(--clr-black);
+    clip-path: polygon(var(--chamfer) 0, 100% 0, 100% 100%, 0 100%, 0 var(--chamfer));
   }
-  .empg__main-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: opacity .25s ease;
-  }
+  .empg__main-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .25s ease; }
   .empg__main-img.is-loading { opacity: 0; }
 
-  /* ── Badge (top-left) ── */
-  .empg__badge {
-    position: absolute;
-    top: .875rem;
-    left: .875rem;
-    background: var(--empg-overlay-bg);
-    border: 1px solid var(--empg-gold);
-    color: var(--empg-gold);
-    font-size: .6rem;
-    font-weight: 700;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    padding: .3rem .75rem;
-    border-radius: 3px;
-    pointer-events: none;
-    backdrop-filter: blur(4px);
-    z-index: 2;
-  }
-
-  /* ── Counter (bottom-right) ── */
+  .empg__badge,
   .empg__counter {
     position: absolute;
-    bottom: .875rem;
-    right: .875rem;
-    background: var(--empg-overlay-bg);
-    color: #fff;
-    font-size: .75rem;
-    font-weight: 600;
-    letter-spacing: .06em;
-    padding: .3rem .7rem;
-    border-radius: 3px;
-    pointer-events: none;
-    backdrop-filter: blur(4px);
+    bottom: 0;
     z-index: 2;
+    padding: .5rem .875rem;
+    background: var(--clr-black);
+    border-top: 2px solid var(--color-gold);
+    font-family: var(--font-sans);
+    font-size: var(--fs-eyebrow);
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    pointer-events: none;
   }
+  .empg__badge { left: 0; color: var(--color-gold); }
+  .empg__counter { right: 0; color: var(--color-on-dark); }
 
-  /* ── Arrow buttons ── */
   .empg__arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     z-index: 3;
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(10, 10, 10, .65);
-    border: 1px solid rgba(201, 168, 76, .4);
-    border-radius: 3px;
-    color: var(--empg-gold);
-    font-size: 1.25rem;
+    padding: 0;
+    background: var(--clr-black);
+    border: 1px solid var(--color-line-dark);
+    color: var(--color-gold);
+    font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
-    transition: background .2s ease, border-color .2s ease, opacity .2s ease;
-    padding: 0;
     user-select: none;
+    transition: border-color .2s ease, color .2s ease;
   }
-  .empg__arrow:hover:not(:disabled) {
-    background: rgba(201, 168, 76, .15);
-    border-color: var(--empg-gold);
-  }
-  .empg__arrow:disabled {
-    opacity: .25;
-    cursor: default;
-  }
-  .empg__arrow--prev { left: .75rem; }
-  .empg__arrow--next { right: .75rem; }
+  .empg__arrow:hover:not(:disabled) { border-color: var(--color-gold); color: var(--color-on-dark); }
+  .empg__arrow:disabled { opacity: .35; cursor: default; }
+  .empg__arrow--prev { left: 0; }
+  .empg__arrow--next { right: 0; }
 
-  /* ── Thumbnails row ── */
-  .empg__thumbs {
-    display: flex;
-    gap: var(--empg-thumb-gap);
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--empg-gold) transparent;
-    scroll-behavior: smooth;
-  }
-  .empg__thumbs::-webkit-scrollbar { height: 3px; }
-  .empg__thumbs::-webkit-scrollbar-track { background: transparent; }
-  .empg__thumbs::-webkit-scrollbar-thumb { background: var(--empg-gold); border-radius: 2px; }
+  .empg__thumbs { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; scrollbar-color: var(--color-gold) transparent; }
 
-  /* ── Thumbnail button ── */
   .empg__thumb {
-    flex: 0 0 var(--empg-thumb-w);
-    aspect-ratio: 16 / 9;
-    border-radius: 4px;
+    flex: 0 0 112px;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
     cursor: pointer;
-    border: var(--empg-border-w) solid transparent;
     padding: 0;
-    background: #1a1a1a;
+    border: 2px solid transparent;
+    background: var(--clr-black);
     transition: border-color .2s ease, opacity .2s ease;
-    outline: none;
   }
-  .empg__thumb:focus-visible { border-color: var(--empg-gold); }
-  .empg__thumb.is-active     { border-color: var(--empg-gold); }
-  .empg__thumb:not(.is-active)       { opacity: .6; }
+  .empg__thumb.is-active { border-color: var(--color-gold); }
+  .empg__thumb:not(.is-active) { opacity: .6; }
   .empg__thumb:not(.is-active):hover { opacity: 1; }
+  .empg__thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 
-  .empg__thumb-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    pointer-events: none;
+  @media (prefers-reduced-motion: reduce) {
+    .empg__thumbs { scroll-behavior: auto; }
   }
 `;
 
@@ -192,7 +130,7 @@ export default function EmpGallery({ images }: Props) {
     // scroll the selected thumb into view inside the strip
     const thumb = thumbRefs.current[idx];
     if (thumb) {
-      thumb.scrollIntoView({ inline: "nearest", behavior: "smooth", block: "nearest" });
+      thumb.scrollIntoView({ inline: "nearest", block: "nearest" });
     }
   }
 
@@ -202,6 +140,7 @@ export default function EmpGallery({ images }: Props) {
 
       <div className="empg">
         {/* ── Main image ── */}
+        <Reveal corner="tl" immediate delay=".35s">
         <div className="empg__main">
           <img
             key={safeActive}
@@ -219,39 +158,42 @@ export default function EmpGallery({ images }: Props) {
 
           {/* Prev arrow */}
           <button
+            type="button"
             className="empg__arrow empg__arrow--prev"
             aria-label="Imagem anterior"
             disabled={safeActive === 0}
             onClick={() => goTo(safeActive - 1)}
           >
-            ‹
+            <span aria-hidden="true">‹</span>
           </button>
 
           {/* Next arrow */}
           <button
+            type="button"
             className="empg__arrow empg__arrow--next"
             aria-label="Próxima imagem"
             disabled={safeActive === total - 1}
             onClick={() => goTo(safeActive + 1)}
           >
-            ›
+            <span aria-hidden="true">›</span>
           </button>
         </div>
+        </Reveal>
 
         {/* ── Thumbnails ── */}
         {total > 1 && (
-          <div className="empg__thumbs" ref={thumbsRef} role="list">
+          <div className="empg__thumbs" ref={thumbsRef}>
             {images.map((img, idx) => (
               <button
                 key={idx}
                 ref={el => { thumbRefs.current[idx] = el; }}
-                role="listitem"
+                type="button"
                 className={"empg__thumb" + (idx === safeActive ? " is-active" : "")}
                 aria-label={`Ver imagem ${idx + 1}: ${img.alt}`}
                 aria-pressed={idx === safeActive}
                 onClick={() => goTo(idx)}
               >
-                <img className="empg__thumb-img" src={img.src} alt={img.alt} loading="lazy" />
+                <img className="empg__thumb-img" src={img.src} alt="" loading="lazy" />
               </button>
             ))}
           </div>

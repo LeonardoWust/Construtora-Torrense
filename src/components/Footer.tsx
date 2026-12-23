@@ -7,12 +7,11 @@ export default function Footer() {
       <div className="container">
         <div className="footer__grid">
           <div className="footer__brand">
-            <img
-              src={logoImg}
-              alt="Torrense Construtora e Incorporadora"
-              style={{ height: "48px", width: "auto", objectFit: "contain", marginBottom: ".75rem" }}
-            />
-            <p>Construtora e Incorporadora com tradição, qualidade e compromisso com quem sonha em ter um lar.</p>
+            <img src={logoImg} alt="Torrense Construtora e Incorporadora" className="footer__logo" />
+            <p>
+              Construtora e Incorporadora de Torres, RS. Edifícios residenciais, condomínios e obras comerciais
+              desde 1990.
+            </p>
           </div>
           <div>
             <p className="footer__col-title">Navegação</p>
@@ -28,7 +27,7 @@ export default function Footer() {
             <ul className="footer__links">
               <li><a href="tel:+5515999999999" className="footer__link">(15) 9 9999-9999</a></li>
               <li><a href="mailto:contato@torrense.com.br" className="footer__link">contato@torrense.com.br</a></li>
-              <li><span className="footer__link">Sorocaba, SP</span></li>
+              <li><span className="footer__link">Torres, RS</span></li>
             </ul>
           </div>
         </div>
