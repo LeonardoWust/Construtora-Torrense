@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import Rule from "../components/Rule";
 import Reveal from "../components/Reveal";
 import CtaBand from "../components/CtaBand";
-import WhatsAppButton, { waLink } from "../components/WhatsAppButton";
+import WhatsAppButton from "../components/WhatsAppButton";
+import { waLink } from "../data/contato";
 import fotoHall800 from "../assets/fotos/dom-pedro-hall-vertical-800.jpg";
 import fotoHall1280 from "../assets/fotos/dom-pedro-hall-vertical-1280.jpg";
 

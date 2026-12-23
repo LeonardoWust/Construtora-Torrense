@@ -18,7 +18,7 @@ interface Props {
    CSS  (scoped via .empg- prefix)
 ───────────────────────────────────────────── */
 const css = `
-  .empg { display: flex; flex-direction: column; gap: var(--gutter); }
+  .empg { display: flex; flex-direction: column; gap: var(--gutter); min-width: 0; max-width: 100%; }
 
   .empg__main {
     position: relative;
@@ -28,7 +28,7 @@ const css = `
     background: var(--clr-black);
     clip-path: polygon(var(--chamfer) 0, 100% 0, 100% 100%, 0 100%, 0 var(--chamfer));
   }
-  .empg__main-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .25s ease; }
+  .empg__main-img { width: 100%; height: 100%; max-width: 100%; object-fit: cover; display: block; transition: opacity .25s ease; }
   .empg__main-img.is-loading { opacity: 0; }
 
   .empg__badge,

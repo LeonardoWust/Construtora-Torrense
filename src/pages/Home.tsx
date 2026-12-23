@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useEmpreendimentos } from "../context/EmpreendimentosContext";
-import EmpCard, { PENDENTE } from "../components/EmpCard";
-import type { Empreendimento } from "../data/empreendimentos";
+import EmpCard from "../components/EmpCard";
+import { PENDENTE, type Empreendimento } from "../data/empreendimentos";
 import Rule from "../components/Rule";
 import Reveal from "../components/Reveal";
 import KeyDivider from "../components/KeyDivider";
@@ -93,6 +93,9 @@ export default function Home() {
   const destaques = empreendimentos.filter((e) => e.destaque).slice(0, 3);
   const lista = destaques.length ? destaques : empreendimentos.slice(0, 3);
   const variants: Variant[] = ["feature", "left", "right"];
+  // Links da Home só para empreendimentos que existem na lista atual (o admin pode apagar ou renomear)
+  const existe = new Set(empreendimentos.map((e) => e.id));
+  const linkDe = (id?: string) => (id && existe.has(id) ? `/empreendimentos/${id}` : undefined);
 
   // A abertura (chave + foto) roda uma vez por visita.
   const [introVista] = useState(() => {
@@ -141,7 +144,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <ClimbStage instant={introVista} />
+      <ClimbStage instant={introVista} linkTo={linkDe("dom-pedro-i-e-ii")} />
 
       {/* 02 NÚMEROS */}
       <StatsBand
@@ -212,7 +215,7 @@ export default function Home() {
         </div>
         <ol className="hb-row hb-obras__list">
           {OBRAS.map((o) => (
-            <li key={o.nome} className={"hb-obra" + (o.id ? " has-link" : "")}>
+            <li key={o.nome} className={"hb-obra" + (linkDe(o.id) ? " has-link" : "")}>
               <div className="hb-obra__thumb">
                 {o.foto ? (
                   <img src={o.foto.src} alt={o.foto.alt} width={640} height={480} loading="lazy" decoding="async" />
@@ -229,15 +232,15 @@ export default function Home() {
                   </p>
                 )}
                 <h3 className="hb-h3 hb-obra__nome">
-                  {o.id ? (
-                    <Link to={`/empreendimentos/${o.id}`} className="hb-obra__link">
+                  {linkDe(o.id) ? (
+                    <Link to={linkDe(o.id)!} className="hb-obra__link">
                       {o.nome}
                     </Link>
                   ) : (
                     o.nome
                   )}
                 </h3>
-                {o.id && (
+                {linkDe(o.id) && (
                   <span className="hb-obra__cta" aria-hidden="true">
                     Ver empreendimento
                   </span>
@@ -275,7 +278,8 @@ export default function Home() {
         <ul className="hb-row hb-gal__grid">
           {GALERIA.map((f, i) => (
             <li key={f.s800} className={`hb-gal__item hb-gal__item--${i + 1}`}>
-              <Link to={`/empreendimentos/${f.id}`} className="hb-gal__link">
+              {(() => {
+                const figura = (
               <figure>
                 <Reveal corner={f.extra === "hb-chamfer-br" ? "br" : "tl"} blueprint delay={`${(i % 3) * 0.15}s`}>
                 <img
@@ -292,7 +296,16 @@ export default function Home() {
                   <span>{f.legenda}</span> · {f.obra}
                 </figcaption>
               </figure>
-              </Link>
+                );
+                const href = linkDe(f.id);
+                return href ? (
+                  <Link to={href} className="hb-gal__link">
+                    {figura}
+                  </Link>
+                ) : (
+                  figura
+                );
+              })()}
             </li>
           ))}
         </ul>

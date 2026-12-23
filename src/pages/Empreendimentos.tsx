@@ -4,7 +4,8 @@ import EmpCard from "../components/EmpCard";
 import PageHero from "../components/PageHero";
 import Rule from "../components/Rule";
 import CtaBand from "../components/CtaBand";
-import WhatsAppButton, { waLink } from "../components/WhatsAppButton";
+import WhatsAppButton from "../components/WhatsAppButton";
+import { waLink } from "../data/contato";
 import { useEmpreendimentos } from "../context/EmpreendimentosContext";
 
 type Filter = "todos" | "na-planta" | "em-construcao" | "pronto";

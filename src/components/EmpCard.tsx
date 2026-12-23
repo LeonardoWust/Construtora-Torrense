@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Empreendimento } from "../data/empreendimentos";
-import { STATUS_LABEL } from "../data/empreendimentos";
+import { STATUS_LABEL, PENDENTE } from "../data/empreendimentos";
 import Reveal from "./Reveal";
-
-export const PENDENTE = "DADO A CONFIRMAR";
 
 type Props = {
   emp: Empreendimento;
@@ -38,7 +36,7 @@ export default function EmpCard({ emp, feature = false }: Props) {
           <span className="hb-diamond" aria-hidden="true" />
           {STATUS_LABEL[emp.status] ?? PENDENTE}
         </p>
-        <p className="hb-emp__city">{emp.cidade || PENDENTE}</p>
+        <p className="hb-emp__city">{emp.bairro ? `${emp.bairro} · ${emp.cidade || PENDENTE}` : emp.cidade || PENDENTE}</p>
         <h3 className="hb-h3 hb-emp__name">{emp.nome}</h3>
         <dl className="hb-emp__specs">
           <div>

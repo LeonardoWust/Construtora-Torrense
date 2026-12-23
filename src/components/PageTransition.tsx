@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { KEY_PATH, KEY_VIEWBOX } from "./logoKey";
+import { setTransitionBusy } from "../lib/motion";
 
 /**
  * Transição entre páginas: a chave abre a porta da página nova.
@@ -15,6 +16,7 @@ import { KEY_PATH, KEY_VIEWBOX } from "./logoKey";
 /** Fração da largura da chave que fica fora da fresta antes de entrar, e quanto ela entra. */
 const GAP = 0.06;
 const DEPTH = 0.5;
+
 
 export default function PageTransition() {
   const ref = useRef<HTMLDivElement>(null);
@@ -47,6 +49,7 @@ export default function PageTransition() {
       .timeline({
         onComplete: () => {
           gsap.set(el, { autoAlpha: 0 });
+          setTransitionBusy(false);
           busy.current = false;
           document.getElementById("conteudo")?.focus({ preventScroll: true });
         },
@@ -54,7 +57,8 @@ export default function PageTransition() {
       // a chave gira na fechadura
       .to(key, { rotationX: 90, duration: 0.3, ease: "power2.in" }, 0)
       .to(core, { rotation: 90, svgOrigin: "50 50", duration: 0.3, ease: "power2.inOut" }, 0)
-      // a porta abre
+      // a porta abre: a página nova pode começar as animações de entrada
+      .call(() => setTransitionBusy(false), [], 0.24)
       .to(lock, { autoAlpha: 0, duration: 0.15 }, 0.26)
       .to(left, { xPercent: -100, duration: 0.46, ease: "power3.inOut" }, 0.24)
       .to(right, { xPercent: 100, duration: 0.46, ease: "power3.inOut" }, 0.24);
@@ -73,18 +77,26 @@ export default function PageTransition() {
       const url = new URL(href, window.location.href);
       if (url.pathname === window.location.pathname || url.pathname.startsWith("/admin")) return;
 
+      // Durante uma transição em andamento, deixa o clique seguir normalmente (sem animação).
+      if (busy.current || !ref.current) return;
+
       // Impede o Link de navegar na hora; a navegação acontece com a porta fechada.
       e.preventDefault();
-      if (busy.current) return;
       busy.current = true;
+      setTransitionBusy(true);
       const to = url.pathname + url.search + url.hash;
-      if (!ref.current) return navigate(to);
+      const from = window.location.pathname;
 
       const { el, left, right, keyWrap, key, outline, fill, lock, core } = parts();
       const kw = keyWrap.offsetWidth;
       gsap
         .timeline({
           onComplete: () => {
+            // Se o visitante voltou (botão Voltar) enquanto a porta fechava, não força a ida ao link.
+            if (window.location.pathname !== from) {
+              uncover();
+              return;
+            }
             waiting.current = true;
             navigate(to);
             // segurança: se a rota não mudar, abre a porta mesmo assim

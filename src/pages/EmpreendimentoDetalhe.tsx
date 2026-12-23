@@ -1,10 +1,11 @@
 import { useParams, Link, Navigate } from "react-router-dom";
-import EmpCard, { PENDENTE } from "../components/EmpCard";
+import EmpCard from "../components/EmpCard";
 import EmpGallery from "../components/EmpGallery";
 import PageHero from "../components/PageHero";
 import Rule from "../components/Rule";
-import WhatsAppButton, { waLink } from "../components/WhatsAppButton";
-import { STATUS_LABEL } from "../data/empreendimentos";
+import WhatsAppButton from "../components/WhatsAppButton";
+import { waLink } from "../data/contato";
+import { STATUS_LABEL, PENDENTE } from "../data/empreendimentos";
 import { useEmpreendimentos } from "../context/EmpreendimentosContext";
 
 export default function EmpreendimentoDetalhe() {
@@ -16,15 +17,17 @@ export default function EmpreendimentoDetalhe() {
 
   const outros = empreendimentos.filter((e) => e.id !== emp.id).slice(0, 3);
   const waHref = waLink(emp.whatsappMsg, emp.whatsapp || undefined);
-  const statusLabel = STATUS_LABEL[emp.status] || emp.status;
+  const statusLabel = STATUS_LABEL[emp.status] ?? PENDENTE;
 
+  const local = emp.bairro ? `${emp.bairro} · ${emp.cidade || PENDENTE}` : emp.cidade || PENDENTE;
   const ficha: [string, string][] = [
+    ["Cidade", emp.cidade],
+    ["Bairro", emp.bairro || ""],
     ["Metragem", emp.metragem],
     ["Dormitórios", emp.dormitorios],
     ["Vagas", emp.vagas],
     ["Andares", emp.andares],
     ["Unidades", emp.unidades],
-    ["Cidade", emp.cidade],
     ["Status", statusLabel],
   ];
 
@@ -45,7 +48,7 @@ export default function EmpreendimentoDetalhe() {
             </ol>
           </nav>
         }
-        eyebrow={`${statusLabel} · ${emp.cidade || PENDENTE}`}
+        eyebrow={`${statusLabel} · ${local}`}
         title={emp.nome}
         actions={
           <>

@@ -1,10 +1,5 @@
 import WhatsAppIcon from "./WhatsAppIcon";
-
-export const WHATSAPP_NUMERO = "5515999999999";
-
-export function waLink(msg: string, numero: string = WHATSAPP_NUMERO) {
-  return `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
-}
+import { waLink } from "../data/contato";
 
 type Props = {
   href?: string;

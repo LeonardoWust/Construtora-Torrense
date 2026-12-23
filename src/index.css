@@ -505,10 +505,11 @@ em { font-style: italic; color: var(--clr-gold); }
 .emp-detail__header { margin-bottom: var(--space-md); }
 .emp-detail__grid {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 3rem;
   align-items: start;
 }
+.emp-detail__grid > div:first-child { min-width: 0; }
 @media (max-width: 900px) {
   .emp-detail__grid { grid-template-columns: 1fr; }
 }
@@ -1907,6 +1908,7 @@ a.footer__link:hover { color: var(--color-gold); }
 
 /* ── Home: obras e mosaico levam à página do empreendimento ── */
 .hb-climb__cap:hover { color: var(--color-gold); }
+.hb-climb__cap--text { text-decoration: none; }
 .hb-obra.has-link { position: relative; }
 .hb-obra__link { color: inherit; transition: color .2s ease; }
 /* o link do nome cobre a linha inteira */
@@ -1925,3 +1927,8 @@ a.footer__link:hover { color: var(--color-gold); }
 }
 .hb-gal__link { display: block; height: 100%; color: inherit; }
 .hb-gal__link:hover .hb-gal__cap span { color: var(--color-on-dark); }
+
+/* Porta da transição fechada: as animações de entrada da página nova esperam (ver src/lib/motion.ts) */
+.hb-pt-busy .hb-h1.hb-hero__title,
+.hb-pt-busy .hb-intro .hb-hero__aside,
+.hb-pt-busy .hb-climb.is-live .hb-climb__panel { animation-play-state: paused; }

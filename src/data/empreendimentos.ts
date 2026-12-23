@@ -3,6 +3,7 @@ export interface Empreendimento {
   nome: string;
   status: "na-planta" | "em-construcao" | "pronto";
   cidade: string;
+  bairro?: string;
   metragem: string;
   dormitorios: string;
   vagas: string;
@@ -29,6 +30,7 @@ export const EMPREENDIMENTOS: Empreendimento[] = [
     nome: "Edifícios Dom Pedro I e II",
     status: "pronto",
     cidade: "Passo de Torres, SC",
+    bairro: "",
     metragem: "",
     dormitorios: "",
     vagas: "",
@@ -63,6 +65,7 @@ export const EMPREENDIMENTOS: Empreendimento[] = [
     nome: "Edifício Residencial Imperador",
     status: "pronto",
     cidade: "",
+    bairro: "",
     metragem: "",
     dormitorios: "",
     vagas: "",
@@ -87,14 +90,12 @@ export const EMPREENDIMENTOS: Empreendimento[] = [
   },
 ];
 
+/** Texto mostrado no lugar de qualquer dado que ainda falta. */
+export const PENDENTE = "DADO A CONFIRMAR";
+
 export const STATUS_LABEL: Record<string, string> = {
   "na-planta": "Na Planta",
   "em-construcao": "Em Construção",
   "pronto": "Pronto",
 };
 
-export const STATUS_CLASS: Record<string, string> = {
-  "na-planta": "status--na-planta",
-  "em-construcao": "status--em-construcao",
-  "pronto": "status--pronto",
-};

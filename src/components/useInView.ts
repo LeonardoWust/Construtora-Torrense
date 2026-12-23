@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { whenTransitionDone } from "../lib/motion";
 
 const callbacks = new WeakMap<Element, () => void>();
 let observer: IntersectionObserver | null = null;
@@ -9,7 +10,9 @@ function getObserver() {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          callbacks.get(entry.target)?.();
+          // se a porta da transição ainda estiver fechada, espera ela abrir para animar
+          const cb = callbacks.get(entry.target);
+          if (cb) whenTransitionDone(cb);
           callbacks.delete(entry.target);
           observer?.unobserve(entry.target);
         }
@@ -37,11 +40,15 @@ export default function useInView<T extends Element>(skip = false, immediate = f
     // Topo da página: se o elemento já aparece na tela, abre logo; senão, espera a rolagem como os demais.
     if (immediate && el && el.getBoundingClientRect().top < window.innerHeight * 0.9) {
       // dois quadros: garante que o estado inicial (coberto) foi pintado antes de abrir
+      let f1 = 0;
       let f2 = 0;
-      const f1 = requestAnimationFrame(() => {
-        f2 = requestAnimationFrame(() => setInView(true));
+      const cancelWait = whenTransitionDone(() => {
+        f1 = requestAnimationFrame(() => {
+          f2 = requestAnimationFrame(() => setInView(true));
+        });
       });
       return () => {
+        cancelWait();
         cancelAnimationFrame(f1);
         cancelAnimationFrame(f2);
       };

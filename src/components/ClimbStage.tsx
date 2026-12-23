@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { TowerScene } from "./towerScene";
+import { whenTransitionDone } from "../lib/motion";
 import img900 from "../assets/fotos/dom-pedro-subida-900.jpg";
 import img1500 from "../assets/fotos/dom-pedro-subida-1500.jpg";
 import img2200 from "../assets/fotos/dom-pedro-subida-2200.jpg";
@@ -27,7 +28,7 @@ const TOWER_PIECES = 19;
  * 3. Entrega das chaves: a câmera sobe pela foto, do térreo ao topo.
  * Sem movimento (ou sem JS), vira uma foto alta com as três etapas listadas.
  */
-export default function ClimbStage({ instant = false }: { instant?: boolean }) {
+export default function ClimbStage({ instant = false, linkTo }: { instant?: boolean; linkTo?: string }) {
   const stageRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -61,12 +62,16 @@ export default function ClimbStage({ instant = false }: { instant?: boolean }) {
       };
 
       // abertura: os primeiros andares sobem sozinhos
-      const introTween = instant
-        ? null
-        : gsap.to(st, { intro: INTRO_FLOORS, duration: 2.4, delay: 0.5, ease: "power2.out", onUpdate: apply });
+      let introTween: gsap.core.Tween | null = null;
+      const cancelIntroWait = instant
+        ? () => {}
+        : whenTransitionDone(() => {
+            introTween = gsap.to(st, { intro: INTRO_FLOORS, duration: 2.4, delay: 0.5, ease: "power2.out", onUpdate: apply });
+          });
 
       // o 3D carrega depois, sem atrasar a primeira tela
-      import("./towerScene").then(({ createTowerScene }) => {
+      import("./towerScene")
+        .then(({ createTowerScene }) => {
         if (disposed) return;
         tower = createTowerScene(canvas, { mobile: !desktop });
         if (!tower) {
@@ -75,7 +80,12 @@ export default function ClimbStage({ instant = false }: { instant?: boolean }) {
         }
         tower.resize();
         apply();
-      });
+      })
+        .catch((error) => {
+          // rede instável ou arquivo antigo depois de um novo deploy: segue sem o 3D
+          console.error("Não foi possível carregar a cena 3D:", error);
+          if (!disposed) stage.classList.add("no-3d");
+        });
 
       const steps = gsap.utils.toArray<HTMLElement>(".hb-climb__step", stage);
       const fill = stage.querySelector(".hb-climb__fill");
@@ -122,6 +132,7 @@ export default function ClimbStage({ instant = false }: { instant?: boolean }) {
 
       return () => {
         disposed = true;
+        cancelIntroWait();
         introTween?.kill();
         window.removeEventListener("resize", onResize);
         img.removeEventListener("load", refresh);
@@ -169,9 +180,13 @@ export default function ClimbStage({ instant = false }: { instant?: boolean }) {
               </li>
             ))}
           </ol>
-          <Link to="/empreendimentos/dom-pedro-i-e-ii" className="hb-climb__cap">
-            Na foto · Edifícios Dom Pedro I e II · Passo de Torres, SC
-          </Link>
+          {linkTo ? (
+            <Link to={linkTo} className="hb-climb__cap">
+              Na foto · Edifícios Dom Pedro I e II · Passo de Torres, SC
+            </Link>
+          ) : (
+            <p className="hb-climb__cap hb-climb__cap--text">Na foto · Edifícios Dom Pedro I e II · Passo de Torres, SC</p>
+          )}
         </div>
       </div>
     </section>
