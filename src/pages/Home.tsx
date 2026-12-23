@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useEmpreendimentos } from "../context/EmpreendimentosContext";
+import { useTrajetoria } from "../context/TrajetoriaContext";
 import EmpCard from "../components/EmpCard";
 import { PENDENTE, type Empreendimento } from "../data/empreendimentos";
 import Rule from "../components/Rule";
@@ -12,8 +13,6 @@ import StatsBand from "../components/StatsBand";
 import CtaBand from "../components/CtaBand";
 import aboutImg800 from "../assets/fotos/imperador-fachada-800.jpg";
 import aboutImg1280 from "../assets/fotos/imperador-fachada-1280.jpg";
-import obraImperador from "../assets/fotos/obra-imperador-entrada-640.jpg";
-import obraDomPedro from "../assets/fotos/obra-dom-pedro-torres-640.jpg";
 import galImpHall800 from "../assets/fotos/gal-imperador-hall-800.jpg";
 import galImpHall1600 from "../assets/fotos/gal-imperador-hall-1600.jpg";
 import galDpPiscina800 from "../assets/fotos/gal-dom-pedro-piscina-800.jpg";
@@ -26,40 +25,6 @@ import galDpInfantil800 from "../assets/fotos/gal-dom-pedro-espaco-infantil-800.
 import galDpInfantil1600 from "../assets/fotos/gal-dom-pedro-espaco-infantil-1600.jpg";
 import galImpTerraco800 from "../assets/fotos/gal-imperador-terraco-800.jpg";
 import galImpTerraco1600 from "../assets/fotos/gal-imperador-terraco-1600.jpg";
-
-type Obra = {
-  nome: string;
-  ano: string;
-  tipo: string;
-  local: string;
-  nota?: string;
-  foto?: { src: string; alt: string };
-  /** id da página do empreendimento, quando ela existe */
-  id?: string;
-};
-
-const OBRAS: Obra[] = [
-  {
-    nome: "Edifício Residencial Imperador",
-    ano: "2013",
-    tipo: "Edifício residencial",
-    local: PENDENTE,
-    nota: "Primeiro grande empreendimento",
-    id: "residencial-imperador",
-    foto: { src: obraImperador, alt: "Porta de entrada do Edifício Residencial Imperador, com o nome do prédio no capacho" },
-  },
-  {
-    nome: "Edifícios Dom Pedro I e II",
-    ano: "2020",
-    tipo: "Edifícios residenciais",
-    local: "Passo de Torres, SC",
-    id: "dom-pedro-i-e-ii",
-    foto: { src: obraDomPedro, alt: "As duas torres dos Edifícios Dom Pedro I e II vistas de um gramado em frente" },
-  },
-  { nome: "Supermercado Bistek", ano: "2020", tipo: "Supermercado", local: "Torres, RS" },
-  { nome: "Virgínia Business", ano: PENDENTE, tipo: PENDENTE, local: PENDENTE, nota: "Obras iniciadas em 2023" },
-  { nome: "Academia Kirra", ano: PENDENTE, tipo: "Academia", local: PENDENTE, nota: "Obra mais recente" },
-];
 
 type Foto = { s800: string; s1600: string; alt: string; legenda: string; obra: string; id: string; extra?: string };
 
@@ -90,6 +55,8 @@ function EmpItem({ emp, variant }: { emp: Empreendimento; variant: Variant }) {
 
 export default function Home() {
   const { empreendimentos } = useEmpreendimentos();
+  // "Nossas obras": lista editada no painel (/admin/trajetoria)
+  const { obras } = useTrajetoria();
   const destaques = empreendimentos.filter((e) => e.destaque).slice(0, 3);
   const lista = destaques.length ? destaques : empreendimentos.slice(0, 3);
   const variants: Variant[] = ["feature", "left", "right"];
@@ -200,6 +167,7 @@ export default function Home() {
       </section>
 
       {/* 04 OBRAS ENTREGUES */}
+      {obras.length > 0 && (
       <section className="hb-wrap hb-section hb-paper hb-obras" aria-labelledby="hb-obras-title">
         <div className="hb-row">
           <Rule n="04" />
@@ -214,8 +182,11 @@ export default function Home() {
           </p>
         </div>
         <ol className="hb-row hb-obras__list">
-          {OBRAS.map((o) => (
-            <li key={o.nome} className={"hb-obra" + (linkDe(o.id) ? " has-link" : "")}>
+          {obras.map((o) => {
+            const href = linkDe(o.empreendimentoId);
+            const ano = o.ano || PENDENTE;
+            return (
+            <li key={o.chave} className={"hb-obra" + (href ? " has-link" : "")}>
               <div className="hb-obra__thumb">
                 {o.foto ? (
                   <img src={o.foto.src} alt={o.foto.alt} width={640} height={480} loading="lazy" decoding="async" />
@@ -223,7 +194,7 @@ export default function Home() {
                   <div className="hb-pending">Foto pendente</div>
                 )}
               </div>
-              <p className={"hb-obra__ano" + (o.ano === PENDENTE ? " is-pending" : "")}>{o.ano}</p>
+              <p className={"hb-obra__ano" + (ano === PENDENTE ? " is-pending" : "")}>{ano}</p>
               <div className="hb-obra__main">
                 {o.nota && (
                   <p className="hb-obra__nota">
@@ -232,15 +203,15 @@ export default function Home() {
                   </p>
                 )}
                 <h3 className="hb-h3 hb-obra__nome">
-                  {linkDe(o.id) ? (
-                    <Link to={linkDe(o.id)!} className="hb-obra__link">
+                  {href ? (
+                    <Link to={href} className="hb-obra__link">
                       {o.nome}
                     </Link>
                   ) : (
                     o.nome
                   )}
                 </h3>
-                {linkDe(o.id) && (
+                {href && (
                   <span className="hb-obra__cta" aria-hidden="true">
                     Ver empreendimento
                   </span>
@@ -249,17 +220,19 @@ export default function Home() {
               <dl className="hb-obra__info">
                 <div>
                   <dt>Tipo</dt>
-                  <dd>{o.tipo}</dd>
+                  <dd>{o.tipo || PENDENTE}</dd>
                 </div>
                 <div>
                   <dt>Local</dt>
-                  <dd>{o.local}</dd>
+                  <dd>{o.local || PENDENTE}</dd>
                 </div>
               </dl>
             </li>
-          ))}
+            );
+          })}
         </ol>
       </section>
+      )}
 
       {/* 05 ACABAMENTO */}
       <section className="hb-wrap hb-section hb-dark hb-gal" aria-labelledby="hb-gal-title">

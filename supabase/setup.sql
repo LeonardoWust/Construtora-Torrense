@@ -98,6 +98,38 @@ values
   )
 on conflict (id) do nothing;
 
+-- Conteúdo editável do site (hoje: a lista "Nossas obras" da Home, chave 'trajetoria').
+-- Sem registro, o site usa a lista padrão de src/data/trajetoria.ts.
+create table if not exists public.site_config (
+  chave text primary key,
+  valor jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_config enable row level security;
+grant select on public.site_config to anon, authenticated;
+grant insert, update, delete on public.site_config to authenticated;
+
+drop policy if exists "Anyone can read site_config" on public.site_config;
+create policy "Anyone can read site_config"
+  on public.site_config for select
+  using (true);
+
+drop policy if exists "Authenticated admins can insert site_config" on public.site_config;
+create policy "Authenticated admins can insert site_config"
+  on public.site_config for insert to authenticated
+  with check (public.is_admin());
+
+drop policy if exists "Authenticated admins can update site_config" on public.site_config;
+create policy "Authenticated admins can update site_config"
+  on public.site_config for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Authenticated admins can delete site_config" on public.site_config;
+create policy "Authenticated admins can delete site_config"
+  on public.site_config for delete to authenticated
+  using (public.is_admin());
+
 insert into storage.buckets (id, name, public)
 values ('empreendimentos', 'empreendimentos', true)
 on conflict (id) do update set public = excluded.public;

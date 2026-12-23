@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useEmpreendimentos } from "../../context/EmpreendimentosContext";
 import { Empreendimento } from "../../data/empreendimentos";
+import compressImage from "../../lib/compressImage";
 
 export default function AdminEmpreendimentoForm() {
   const { id } = useParams<{ id: string }>();
@@ -66,42 +67,6 @@ export default function AdminEmpreendimentoForm() {
   const removeDiferencial = (index: number) => {
     const newDiferenciais = formData.diferenciais.filter((_, i) => i !== index);
     setFormData({ ...formData, diferenciais: newDiferenciais });
-  };
-
-  // Compress image via canvas before converting to Base64
-  const compressImage = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const img = new Image();
-        img.onload = () => {
-          const MAX_SIZE = 1200;
-          let { width, height } = img;
-
-          if (width > MAX_SIZE || height > MAX_SIZE) {
-            if (width > height) {
-              height = Math.round((height * MAX_SIZE) / width);
-              width = MAX_SIZE;
-            } else {
-              width = Math.round((width * MAX_SIZE) / height);
-              height = MAX_SIZE;
-            }
-          }
-
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) { reject(new Error("Canvas error")); return; }
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL("image/jpeg", 0.75));
-        };
-        img.onerror = reject;
-        img.src = reader.result as string;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

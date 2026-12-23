@@ -122,6 +122,8 @@ Para configurar o Supabase:
 
 Visitantes podem consultar os empreendimentos, mas só uma conta com papel `admin` cria, edita ou exclui.
 
+Em **Trajetória da Home** (`/admin/trajetoria`), o painel edita a lista "Nossas obras" da Home. Nessa tela dá para escolher quais obras aparecem e em que ordem. Cada obra pode ser ligada a um empreendimento, e aí vira link para a página dele. Também é possível incluir obras que não têm página, como o Bistek. No Supabase, a lista fica na tabela `site_config`, criada pelo mesmo `setup.sql`. Enquanto a lista não for salva pelo painel, o site mostra a lista padrão de [`src/data/trajetoria.ts`](src/data/trajetoria.ts).
+
 Se houver cadastros guardados no navegador usado antes, entre no painel por esse mesmo navegador e use **Importar dados deste navegador**. Isso copia para o banco os itens que ainda não existem.
 
 ## Acessibilidade

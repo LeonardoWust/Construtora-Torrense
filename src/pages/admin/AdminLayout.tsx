@@ -1,9 +1,17 @@
-import { Outlet, Link, useNavigate } from "react-router-dom";
+import { Outlet, NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 export default function AdminLayout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const trajetoriaAtiva = useLocation().pathname.startsWith("/admin/trajetoria");
+  const navStyle = (ativo: boolean) => ({
+    color: "#fff",
+    textDecoration: "none",
+    padding: ".5rem 1rem",
+    borderRadius: "4px",
+    backgroundColor: ativo ? "rgba(255,255,255,0.1)" : "transparent",
+  });
 
   const handleLogout = async () => {
     try {
@@ -23,9 +31,12 @@ export default function AdminLayout() {
           Painel Admin
         </h2>
         <nav style={{ display: "flex", flexDirection: "column", gap: "1rem", flex: 1 }}>
-          <Link to="/admin" style={{ color: "#fff", textDecoration: "none", padding: ".5rem 1rem", borderRadius: "4px", backgroundColor: "rgba(255,255,255,0.1)" }}>
+          <NavLink to="/admin" end={false} style={({ isActive }) => navStyle(isActive && !trajetoriaAtiva)}>
             Empreendimentos
-          </Link>
+          </NavLink>
+          <NavLink to="/admin/trajetoria" style={({ isActive }) => navStyle(isActive)}>
+            Trajetória da Home
+          </NavLink>
           <Link to="/" style={{ color: "#fff", textDecoration: "none", padding: ".5rem 1rem", borderRadius: "4px" }}>
             Ver Site
           </Link>
